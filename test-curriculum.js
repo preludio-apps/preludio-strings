@@ -40,23 +40,36 @@ const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const CLEF_BOTTOM = { treble: 'E4', alto: 'F3', bass: 'G2' };
 
-// Semitones and diatonic steps above the open string for each finger.
+// Semitones above the open string for each finger: whole, whole, half, whole.
 const FINGER_SEMITONES = { 0: 0, 1: 2, 2: 4, 3: 5, 4: 7 };
-const FINGER_STEPS = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4 };
+const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-const midiOf = (letter, octave) => 12 * (octave + 1) + LETTER[letter];
-const freqOf = (letter, octave) => 440 * Math.pow(2, (midiOf(letter, octave) - 69) / 12);
+const midiOf = (letter, acc, octave) =>
+  12 * (octave + 1) + LETTER[letter] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0);
+const freqOf = (letter, acc, octave) => 440 * Math.pow(2, (midiOf(letter, acc, octave) - 69) / 12);
+const nameOfMidi = m => SHARP_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 
-// Diatonic index counted from C0, so pitches can be compared and stepped.
+// Diatonic index counted from C0, for staff positions.
 const diatonicOf = (letter, octave) => octave * 7 + LETTERS.indexOf(letter);
-const letterOfDiatonic = d => LETTERS[((d % 7) + 7) % 7];
-const octaveOfDiatonic = d => Math.floor(d / 7);
 
-// The pitch a given degree of the ladder carries, counting diatonic steps
-// from the instrument's lowest open string (degree 1).
-const pitchAtDegree = (root, degree) => {
-  const d = diatonicOf(root.letter, root.octave) + (degree - 1);
-  return { letter: letterOfDiatonic(d), octave: octaveOfDiatonic(d) };
+// Independent reference table of the first-position ladder: each degree is
+// (string 1..4, finger 0..4). Strings are a fifth (7 semitones) apart.
+const DEGREE_FINGER = {
+  1: [1, 0], 2: [1, 1], 3: [1, 2], 4: [1, 3],
+  5: [2, 0], 6: [2, 1], 7: [2, 2], 8: [2, 3],
+  9: [3, 0], 10: [3, 1], 11: [3, 2], 12: [3, 3],
+  13: [4, 0], 14: [4, 1], 15: [4, 2], 16: [4, 3],
+  17: [4, 4],
+};
+const midiAtDegree = (root, degree) => {
+  const [string, finger] = DEGREE_FINGER[degree];
+  return midiOf(root.letter, null, root.octave) + 7 * (string - 1) + FINGER_SEMITONES[finger];
+};
+const degreeForPosition = (string, finger) => {
+  for (const d of Object.keys(DEGREE_FINGER)) {
+    if (DEGREE_FINGER[d][0] === string && DEGREE_FINGER[d][1] === finger) return Number(d);
+  }
+  return -1;
 };
 
 // The four open strings, a fifth apart, sit on degrees 1, 5, 9 and 13.
@@ -116,38 +129,43 @@ for (const id of INSTRUMENT_ORDER) {
 
   for (const lesson of noteLessons) {
     const tag = `${id} ${lesson.id}`;
-    const m = /^([A-G])(\d)$/.exec(lesson.noteName || '');
-    check(!!m, `${tag}: note name should look like "A4" (got ${JSON.stringify(lesson.noteName)})`);
+    const m = /^([A-G])([#b]?)(\d)$/.exec(lesson.noteName || '');
+    check(!!m, `${tag}: note name should look like "F#4" (got ${JSON.stringify(lesson.noteName)})`);
     if (!m) continue;
     const letter = m[1];
-    const octave = Number(m[2]);
+    const acc = m[2] || null;
+    const octave = Number(m[3]);
+    const midi = midiOf(letter, acc, octave);
     seenNotes.add(lesson.noteName);
 
-    // Frequency.
-    const expectedFreq = freqOf(letter, octave);
+    // Frequency and accidental.
+    const expectedFreq = freqOf(letter, acc, octave);
     check(Math.abs(lesson.freq - expectedFreq) < 0.02,
       `${tag}: ${lesson.noteName} should be ${expectedFreq.toFixed(2)} Hz (got ${lesson.freq})`);
+    check(lesson.accidental === acc,
+      `${tag}: accidental should be ${JSON.stringify(acc)} (got ${JSON.stringify(lesson.accidental)})`);
 
     // Staff position, counted in diatonic steps from the bottom line.
     const step = diatonicOf(letter, octave) - bottomD;
     check(lesson.staffStep === step,
       `${tag}: ${lesson.noteName} should sit at staff step ${step} in ${inst.clef} (got ${lesson.staffStep})`);
 
-    // The fingering really produces this pitch.
+    // The fingering really produces this pitch: whole, whole, half, whole
+    // semitones above the open string.
     const fs = lesson.fingeringState || {};
     check(fs.string >= 1 && fs.string <= 4, `${tag}: string should be 1..4 (got ${fs.string})`);
     check(fs.finger >= 0 && fs.finger <= 4, `${tag}: finger should be 0..4 (got ${fs.finger})`);
-    const openDegree = OPEN_DEGREES[fs.string - 1];
-    const open = pitchAtDegree(root, openDegree);
-    const expectedLetter = letterOfDiatonic(diatonicOf(open.letter, open.octave) + FINGER_STEPS[fs.finger]);
-    const expectedOctave = octaveOfDiatonic(diatonicOf(open.letter, open.octave) + FINGER_STEPS[fs.finger]);
-    check(expectedLetter === letter && expectedOctave === octave,
-      `${tag}: ${fs.finger === 0 ? 'open' : fs.finger + (fs.finger === 1 ? 'st' : fs.finger === 2 ? 'nd' : fs.finger === 3 ? 'rd' : 'th')} finger on string ${fs.string} of ${id} plays ${expectedLetter}${expectedOctave}, not ${lesson.noteName}`);
+    const openMidi = midiOf(root.letter, null, root.octave) + 7 * (fs.string - 1);
+    const expectedMidi = openMidi + FINGER_SEMITONES[fs.finger];
+    check(midi === expectedMidi,
+      `${tag}: ${fs.finger === 0 ? 'open' : fs.finger + (fs.finger === 1 ? 'st' : fs.finger === 2 ? 'nd' : fs.finger === 3 ? 'rd' : 'th')} finger on string ${fs.string} of ${id} plays ${nameOfMidi(expectedMidi)}, not ${lesson.noteName}`);
 
     // The degree of the ladder this note belongs to.
-    const degree = diatonicOf(letter, octave) - diatonicOf(root.letter, root.octave) + 1;
+    const degree = degreeForPosition(fs.string, fs.finger);
     check(lesson.degree === degree,
       `${tag}: degree should be ${degree} (got ${lesson.degree})`);
+    check(midi === midiAtDegree(root, degree),
+      `${tag}: degree ${degree} should sound ${nameOfMidi(midiAtDegree(root, degree))} (got ${lesson.noteName})`);
     check(!seenDegrees.has(degree), `${tag}: degree ${degree} is taught twice`);
     seenDegrees.add(degree);
 
@@ -157,8 +175,8 @@ for (const id of INSTRUMENT_ORDER) {
         `${tag}: an open string should sit on degree 1, 5, 9 or 13 (got ${degree})`);
     }
 
-    if (!lowest || diatonicOf(letter, octave) < lowest.d) lowest = { d: diatonicOf(letter, octave), name: lesson.noteName };
-    if (!highest || diatonicOf(letter, octave) > highest.d) highest = { d: diatonicOf(letter, octave), name: lesson.noteName };
+    if (!lowest || midi < lowest.d) lowest = { d: midi, name: lesson.noteName };
+    if (!highest || midi > highest.d) highest = { d: midi, name: lesson.noteName };
   }
 
   // The range the instrument promises.
@@ -237,9 +255,9 @@ for (const id of INSTRUMENT_ORDER) {
   const root = { letter: inst.rootLetter, octave: inst.rootOctave };
   inst.stringNames.forEach((name, i) => {
     const degree = OPEN_DEGREES[i];
-    const pitch = pitchAtDegree(root, degree);
-    check(pitch.letter === name,
-      `${id}: string ${i + 1} should be tuned to ${name} (got ${pitch.letter})`);
+    const midi = midiAtDegree(root, degree);
+    check(nameOfMidi(midi).replace(/\d$/, '') === name,
+      `${id}: string ${i + 1} should be tuned to ${name} (got ${nameOfMidi(midi)})`);
   });
 }
 

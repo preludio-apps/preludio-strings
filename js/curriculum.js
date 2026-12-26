@@ -6,13 +6,15 @@
 // This file models that directly instead of pretending a string instrument is
 // a series of holes or valves.
 //
-// degree — a diatonic step counted from the instrument's lowest open string,
-//   which is degree 1. Every note an instrument teaches is one rung of that
-//   same ladder, so a note's degree is at once its place in the tuning (the
-//   open strings land on 1, 5, 9 and 13), its place on the fingerboard, and
-//   its scale degree for the shared songs. Every note in the beginner range
-//   is a natural, so one ladder serves all three instruments: the violin
-//   counts from G, the viola and the cello count from C.
+// degree — a rung of the first-position ladder counted from the instrument's
+//   lowest open string, which is degree 1. Every note an instrument teaches
+//   is one rung of that same ladder, so a note's degree is at once its place
+//   in the tuning (the open strings land on 1, 5, 9 and 13), its place on
+//   the fingerboard, and its scale degree for the shared songs. On each string
+//   the fingers sit a whole step, another whole step, a half step and a whole
+//   step above the open string, so the upper strings include sharps (F#, C#,
+//   G#). One ladder serves all three instruments: the violin counts from G3,
+//   the viola from C3, and the cello from C2.
 //
 // staffStep — position on the staff, counted from the bottom line of the
 //   instrument's own clef: 0 = bottom line, +1 = the space above it, and so
@@ -56,16 +58,6 @@ function staffStepFor(letter, octave, clef) {
   return diatonicIndex(letter, octave) - diatonicIndex(anchor.letter, anchor.octave);
 }
 
-// Walk the ladder: degree 1 is the root, every degree above it is one
-// diatonic step further up.
-function ladderPitch(root, degree) {
-  const idx = diatonicIndex(root.letter, root.octave) + (degree - 1);
-  return {
-    letter: LETTERS[((idx % 7) + 7) % 7],
-    octave: 4 + Math.floor(idx / 7),
-  };
-}
-
 // The left hand never moves to a new position in the beginner range, so the
 // fingering follows the degree exactly: degrees 1/5/9/13 are the four open
 // strings, and everything else is a finger stopping the string below it.
@@ -88,6 +80,26 @@ const FINGER_MAP = {
   16: { string: 4, finger: 3 },
   17: { string: 4, finger: 4 },
 };
+
+// Semitones above the open string for each left-hand finger: whole, whole,
+// half, whole (and a whole step again to the next open string).
+const FINGER_SEMITONES = [0, 2, 4, 5, 7];
+const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+// Resolve a rung of the ladder to its sounding pitch. Strings are a fifth
+// (7 semitones) apart, and the finger adds its semitone offset.
+function pitchForDegree(root, degree) {
+  const f = FINGER_MAP[degree];
+  const midi = midiFor(root.letter, root.octave) + 7 * (f.string - 1) + FINGER_SEMITONES[f.finger];
+  const pc = ((midi % 12) + 12) % 12;
+  const name = SHARP_NAMES[pc];
+  return {
+    letter: name[0],
+    accidental: name.length > 1 ? '#' : null,
+    octave: Math.floor(midi / 12) - 1,
+    midi: midi,
+  };
+}
 
 // ── Teaching notes ──────────────────────────────────────────────────────────
 // One guide per rung of the ladder, written for every instrument at once.
@@ -429,10 +441,10 @@ function buildInstrument(spec) {
 
   // 1. The note lessons, in teaching order.
   spec.order.forEach((degree, i) => {
-    const pitch = ladderPitch(spec.root, degree);
+    const pitch = pitchForDegree(spec.root, degree);
     const fingering = FINGER_MAP[degree];
     const guide = DEGREE_GUIDES[degree];
-    const noteName = pitch.letter + pitch.octave;
+    const noteName = pitch.letter + (pitch.accidental || '') + pitch.octave;
     const vars = {
       note: noteName,
       s1: spec.stringNames[0],
@@ -447,8 +459,8 @@ function buildInstrument(spec) {
       noteName,
       octave: pitch.octave,
       staffStep: staffStepFor(pitch.letter, pitch.octave, spec.clef),
-      accidental: null,
-      freq: Math.round(freqFor(pitch.letter, pitch.octave) * 100) / 100,
+      accidental: pitch.accidental,
+      freq: Math.round(440 * Math.pow(2, (pitch.midi - 69) / 12) * 100) / 100,
       fingeringState: { string: fingering.string, finger: fingering.finger },
       stringNumber: fingering.string,
       finger: fingering.finger,

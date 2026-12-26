@@ -14,7 +14,7 @@ No student accounts to set up. Open Preludio Strings and choose violin, viola or
 Use a classroom computer, projector, tablet, or student device. When you can, have students return to the same device so their progress is waiting for them.
 
 2. **Choose an instrument**
-Open Preludio Strings and choose violin, viola or cello. Students should use the same instrument each time so their progress waits for them.
+Pick violin, viola or cello. Students should stay on the same instrument each time so their progress waits for them.
 
 3. **Start with First Sound**
 Start with **First sound**. Students see how to hold the instrument and bow before the first note.

@@ -25,7 +25,7 @@ var LANG = detectDefaultLang();
 var TRANSLATIONS = { en: {}, pt: {}, fr: {} };
 
 var NOTE_TO_SOLFEGE_PT = {
-  'C': 'Dó', 'C#': 'Dó#', 'Cb': 'Sib', 'Db': 'Réb', 'D': 'Ré', 'D#': 'Ré#', 'Eb': 'Mib',
+  'C': 'Dó', 'C#': 'Dó#', 'Cb': 'Si', 'Db': 'Réb', 'D': 'Ré', 'D#': 'Ré#', 'Eb': 'Mib',
   'E': 'Mi', 'F': 'Fá', 'F#': 'Fá#', 'Gb': 'Solb', 'G': 'Sol', 'G#': 'Sol#', 'Ab': 'Láb',
   'A': 'Lá', 'A#': 'Lá#', 'Bb': 'Sib', 'B': 'Si'
 };
@@ -86,8 +86,12 @@ function t(str) {
     const sol = noteToSolfeggio(str);
     if (sol !== str) return sol;
   }
-  if (LANG === 'fr' && TRANSLATIONS.fr && Object.prototype.hasOwnProperty.call(TRANSLATIONS.fr, str)) {
-    return TRANSLATIONS.fr[str];
+  if (LANG === 'fr') {
+    if (TRANSLATIONS.fr && Object.prototype.hasOwnProperty.call(TRANSLATIONS.fr, str)) {
+      return TRANSLATIONS.fr[str];
+    }
+    const sol = noteToSolfeggio(str);
+    if (sol !== str) return sol;
   }
   return str;
 }
@@ -542,6 +546,7 @@ TRANSLATIONS.pt = {
   "Soon": "Em breve",
   "Start": "Começar",  "Start playing": "Começar a tocar",
   "Start practicing": "Começar a praticar",
+  "Skip for now": "Pular por enquanto",
   "Step Up and Down": "Subindo e Descendo",  "Stop the string with a finger of your left hand to change the note — your right arm keeps bowing the whole time.": "Pare a corda com um dedo da mão esquerda para mudar a nota — o braço direito continua arcoeando o tempo todo.",
   "String": "Corda",
   "String number": "Número da corda",
@@ -756,6 +761,7 @@ TRANSLATIONS.fr = {
   "What's your name?": "Quel est votre nom ?",
   "Your name...": "Votre nom...",
   "Start practicing": "Commencer à pratiquer",
+  "Skip for now": "Passer pour l’instant",
   "Lesson": "Leçon",
   "Map": "Carte",
   "Practice": "Pratique",
