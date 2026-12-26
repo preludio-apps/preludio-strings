@@ -347,7 +347,7 @@ const SONG_META = {
     prompt: 'Play it like a march: even notes, and no stopping between the phrases.',
   },
   'Minuet in G': {
-    description: 'The first piece in Leopold Mozart\'s notebook, and the traditional first concert piece for a young string player.',
+    description: 'A minuet from Anna Magdalena Bach\'s 1725 notebook, now attributed to Christian Petzold — a favourite first dance for young string players.',
     prompt: 'It is a dance, so keep the beat buoyant and the bow light.',
   },
 };

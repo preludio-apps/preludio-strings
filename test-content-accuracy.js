@@ -55,7 +55,11 @@ check(i18nApi.t('F#') === 'Fá#', 'Portuguese sharp note names are translated');
 // 5. Teacher docs and cache version.
 check(!read('docs/FIRST-10-MINUTES-LESSON-PLAN.md').includes('found their instrument, string instrument'),
   'lesson plan has no multi-instrument leftover');
-check(sw.includes('preludio-strings-v46'), 'service worker cache version is current');
+check(!i18n.includes('Leopold Mozart') && !read('js/curriculum.js').includes('Leopold Mozart'),
+  'Minuet in G is not misattributed to Leopold Mozart');
+check(read('js/curriculum.js').includes('Anna Magdalena Bach') && read('js/curriculum.js').includes('Christian Petzold'),
+  'Minuet in G credits Anna Magdalena Bach notebook and Christian Petzold');
+check(sw.includes('preludio-strings-v47'), 'service worker cache version is current');
 
 console.log(`\ncontent-accuracy: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
