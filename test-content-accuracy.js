@@ -59,7 +59,9 @@ check(!i18n.includes('Leopold Mozart') && !read('js/curriculum.js').includes('Le
   'Minuet in G is not misattributed to Leopold Mozart');
 check(read('js/curriculum.js').includes('Anna Magdalena Bach') && read('js/curriculum.js').includes('Christian Petzold'),
   'Minuet in G credits Anna Magdalena Bach notebook and Christian Petzold');
-check(sw.includes('preludio-strings-v47'), 'service worker cache version is current');
+check(!i18n.includes('only note in this range you cannot play on an open string'),
+  'degree 17 guide is accurately worded');
+check(sw.includes('preludio-strings-v48'), 'service worker cache version is current');
 
 console.log(`\ncontent-accuracy: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

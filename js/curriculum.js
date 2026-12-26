@@ -189,7 +189,7 @@ const DEGREE_GUIDES = {
   },
   17: {
     where: 'your 4th finger on the {s4} string',
-    tip: 'The last finger of first position, and the only note in this range you cannot play on an open string.',
+    tip: 'The last finger of first position, and the only 4th-finger note with no open string to match it.',
     do: 'Reach the 4th finger up to the {s4} string, a whole step above the 3rd. The hand stretches; the arm stays where it is.',
   },
 };
@@ -232,7 +232,7 @@ const CANONICAL_SONGS = {
   },
   'Frere Jacques': {
     degrees: [1, 2, 3, 1, 1, 2, 3, 1, 3, 4, 5, 3, 4, 5],
-    durations: [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 2],
+    durations: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2],
     timeSig: { num: 4, den: 4 },
   },
   'Merrily We Roll Along': {
@@ -242,7 +242,7 @@ const CANONICAL_SONGS = {
   },
   'Lightly Row': {
     degrees: [5, 3, 3, 4, 2, 2, 1, 2, 3, 4, 5, 5, 5, 5, 3, 3, 4, 2, 2, 1, 3, 5, 5, 1],
-    durations: [1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 2],
+    durations: [1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 4],
     timeSig: { num: 4, den: 4 },
     pickup: 1,
   },
@@ -267,8 +267,8 @@ const CANONICAL_SONGS = {
     timeSig: { num: 4, den: 4 },
   },
   'Row, Row, Row Your Boat': {
-    degrees: [1, 1, 1, 2, 3, 1, 1, 1, 2, 3, 1, 1, 1, 5, 5, 4, 4, 3, 3, 2, 2, 1],
-    durations: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3],
+    degrees: [1, 1, 1, 2, 3, 3, 2, 3, 4, 5, 5, 5, 3, 3, 3, 1, 1, 1, 3, 3, 3, 2, 2, 1],
+    durations: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     timeSig: { num: 3, den: 4 },
   },
   'Yankee Doodle': {

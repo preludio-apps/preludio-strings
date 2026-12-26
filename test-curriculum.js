@@ -276,6 +276,9 @@ for (const id of INSTRUMENT_ORDER) {
     let cum = 0, straddles = 0;
     durs.forEach(d => { const s0 = cum - pickup; cum += d; const e0 = cum - pickup; if (Math.floor(s0 / bpb + 1e-9) !== Math.floor((e0 - 1e-9) / bpb)) straddles++; });
     check(straddles === 0, `${l.id} (${l.noteName}): no note crosses a bar line (${straddles} do)`);
+    const tail = (cum - pickup) % bpb;
+    check(Math.abs(tail) < 1e-9 || Math.abs(tail - bpb) < 1e-9,
+      `${l.id} (${l.noteName}): ends on a complete bar (remainder ${tail} of ${bpb})`);
   });
 }
 
